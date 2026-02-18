@@ -114,6 +114,15 @@
               <!-- Список через JS -->
             </ul>
           </section>
+
+          <section class="admin-section">
+            <h3>Плеер для админов</h3>
+            <p class="text-muted">Трек: VAVAN — «Колян»</p>
+            <audio controls preload="none" style="width: 100%;">
+              <source src="assets/vavan-kolyan.mp3" type="audio/mpeg">
+              Ваш браузер не поддерживает аудио-тег.
+            </audio>
+          </section>
         </div>
       </div>
     </div>
@@ -123,136 +132,216 @@
   <script src="app.js"></script>
   <script>
     (function() {
-      if (!window.isAdmin()) {
-        document.getElementById('adminGuard').classList.remove('hidden');
-        document.getElementById('adminPanel').classList.add('hidden');
-        return;
-      }
-      document.getElementById('userInfo').textContent = 'Админ: ' + (localStorage.getItem('forum_user') || 'admin');
-      document.getElementById('userInfo').classList.remove('hidden');
+      var adminGuard = document.getElementById('adminGuard');
+      var adminPanel = document.getElementById('adminPanel');
+      var userInfo = document.getElementById('userInfo');
+      var currentUser = null;
 
-      function showCloseFeedback(msg, isError) {
-        var el = document.getElementById('closeTopicFeedback');
+      function showGuard() {
+        if (adminGuard) adminGuard.classList.remove('hidden');
+        if (adminPanel) adminPanel.classList.add('hidden');
+      }
+      function showPanel() {
+        if (adminGuard) adminGuard.classList.add('hidden');
+        if (adminPanel) adminPanel.classList.remove('hidden');
+      }
+
+      function showAddAdminFeedback(msg, isError) {
+        var el = document.getElementById('addAdminFeedback');
+        if (!el) return;
         el.textContent = msg;
         el.className = 'admin-feedback ' + (isError ? 'error' : 'success');
       }
       function showBlockFeedback(msg, isError) {
         var el = document.getElementById('blockUserFeedback');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'admin-feedback ' + (isError ? 'error' : 'success');
+      }
+      function showCloseFeedback(msg, isError) {
+        var el = document.getElementById('closeTopicFeedback');
+        if (!el) return;
         el.textContent = msg;
         el.className = 'admin-feedback ' + (isError ? 'error' : 'success');
       }
 
-      document.getElementById('closeTopicSubmit').addEventListener('click', function() {
-        var id = document.getElementById('closeTopicId').value.trim();
-        if (!id) { showCloseFeedback('Введите ID темы.', true); return; }
-        window.closeTopic(id);
-        showCloseFeedback('Тема ' + id + ' закрыта.');
-        document.getElementById('closeTopicId').value = '';
-        renderClosedTopics();
-      });
+      function escapeHtml(s) {
+        if (!s) return '';
+        var div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+      }
 
-      document.getElementById('blockUserSubmit').addEventListener('click', function() {
-        var login = document.getElementById('blockUserLogin').value.trim();
-        var reason = document.getElementById('blockUserReason').value.trim();
-        if (!login) { showBlockFeedback('Введите логин пользователя.', true); return; }
-        window.blockUser(login, reason);
-        showBlockFeedback('Пользователь ' + login + ' заблокирован.');
-        document.getElementById('blockUserLogin').value = '';
-        document.getElementById('blockUserReason').value = '';
-        renderBlockedUsers();
-      });
-
-      function renderBlockedUsers() {
-        var list = document.getElementById('blockedList');
-        var blocked = JSON.parse(localStorage.getItem('forum_blocked') || '[]');
-        list.innerHTML = blocked.length ? blocked.map(function(u) {
-          return '<li>' + u.login + (u.reason ? ' — ' + u.reason : '') +
-            ' <button type="button" class="btn btn-sm unblock-btn" data-login="' + u.login + '">Разблокировать</button></li>';
-        }).join('') : '<li>Нет заблокированных.</li>';
-        list.querySelectorAll('.unblock-btn').forEach(function(btn) {
-          btn.onclick = function() {
-            window.unblockUser(btn.dataset.login);
-            renderBlockedUsers();
-            document.getElementById('unblockFeedback').textContent = 'Пользователь разблокирован.';
-          };
-        });
-      }
-      function renderClosedTopics() {
-        var list = document.getElementById('closedTopicsList');
-        var closed = JSON.parse(localStorage.getItem('forum_closed_topics') || '[]');
-        list.innerHTML = closed.length ? closed.map(function(t) {
-          return '<li>Тема #' + t + ' — закрыта</li>';
-        }).join('') : '<li>Нет закрытых тем.</li>';
-      }
-      function showAddAdminFeedback(msg, isError) {
-        var el = document.getElementById('addAdminFeedback');
-        el.textContent = msg;
-        el.className = 'admin-feedback ' + (isError ? 'error' : 'success');
-      }
-      function getAdmins() {
-        try {
-          return JSON.parse(localStorage.getItem('forum_admins') || '["admin"]');
-        } catch (e) {
-          return ['admin'];
-        }
-      }
-      function saveAdmins(admins) {
-        localStorage.setItem('forum_admins', JSON.stringify(admins));
-      }
-      function getUsers() {
-        try {
-          return JSON.parse(localStorage.getItem('forum_users') || '[]');
-        } catch (e) {
-          return [];
-        }
-      }
-      function renderAdmins() {
+      function renderAdminsList(adminRows) {
         var list = document.getElementById('adminsList');
-        var admins = getAdmins();
-        var currentUser = localStorage.getItem('forum_user') || '';
-        list.innerHTML = admins.length ? admins.map(function(login) {
-          var removeBtn = (login !== currentUser) ? ' <button type="button" class="btn btn-sm unblock-btn remove-admin-btn" data-login="' + login.replace(/"/g, '&quot;') + '">Удалить</button>' : '';
-          return '<li>' + login + removeBtn + '</li>';
-        }).join('') : '<li>Нет добавленных админов.</li>';
+        if (!list) return;
+        var me = (currentUser && currentUser.username) ? currentUser.username : '';
+        if (!adminRows || !adminRows.length) {
+          list.innerHTML = '<li>Нет добавленных админов.</li>';
+          return;
+        }
+        list.innerHTML = adminRows.map(function(a) {
+          var login = a.username || a.login || '';
+          var removeBtn = (login && login !== me)
+            ? ' <button type="button" class="btn btn-sm unblock-btn remove-admin-btn" data-login="' + escapeHtml(login) + '">Удалить</button>'
+            : '';
+          return '<li>' + escapeHtml(login) + removeBtn + '</li>';
+        }).join('');
         list.querySelectorAll('.remove-admin-btn').forEach(function(btn) {
           btn.onclick = function() {
-            var admins = getAdmins().filter(function(l) { return l !== btn.dataset.login; });
-            saveAdmins(admins);
-            renderAdmins();
-            showAddAdminFeedback('Администратор удалён из списка.');
+            var login = btn.getAttribute('data-login') || '';
+            if (!login) return;
+            if (!window.apiRemoveAdmin) return;
+            window.apiRemoveAdmin(login).then(function() {
+              showAddAdminFeedback('Администратор удалён из списка.');
+              loadAdmins();
+            }).catch(function(err) {
+              showAddAdminFeedback((err && err.message) || 'Ошибка удаления администратора.', true);
+            });
           };
         });
       }
-      var addAdminPasswordLabel = document.getElementById('addAdminPasswordLabel');
-      if (localStorage.getItem('forum_user') === 'admin') addAdminPasswordLabel.classList.remove('hidden');
-      document.getElementById('addAdminSubmit').addEventListener('click', function() {
-        var login = document.getElementById('addAdminLogin').value.trim();
-        var password = document.getElementById('addAdminPassword').value;
-        if (!login) { showAddAdminFeedback('Введите логин пользователя.', true); return; }
-        var users = getUsers();
-        var user = users.find(function(u) { return (u.username || '').toLowerCase() === login.toLowerCase() || (u.email || '').toLowerCase() === login.toLowerCase(); });
-        if (!user) {
-          showAddAdminFeedback('Пользователь с таким логином не найден. Сначала он должен зарегистрироваться.', true);
+
+      function loadAdmins() {
+        if (!window.apiGetAdmins) return;
+        return window.apiGetAdmins().then(function(res) {
+          renderAdminsList((res && res.admins) || []);
+        });
+      }
+
+      function renderBlockedList(rows) {
+        var list = document.getElementById('blockedList');
+        if (!list) return;
+        if (!rows || !rows.length) {
+          list.innerHTML = '<li>Нет заблокированных.</li>';
           return;
         }
-        var currentUser = localStorage.getItem('forum_user');
-        if (currentUser === 'admin' && password !== 'admin') {
-          showAddAdminFeedback('Неверный пароль главного админа.', true);
+        list.innerHTML = rows.map(function(u) {
+          var login = u.username || '';
+          var reason = u.reason || '';
+          return '<li>' + escapeHtml(login) + (reason ? ' — ' + escapeHtml(reason) : '') +
+            ' <button type="button" class="btn btn-sm unblock-btn unblock-api-btn" data-login="' + escapeHtml(login) + '">Разблокировать</button></li>';
+        }).join('');
+        list.querySelectorAll('.unblock-api-btn').forEach(function(btn) {
+          btn.onclick = function() {
+            var login = btn.getAttribute('data-login') || '';
+            if (!login || !window.apiUnblockUser) return;
+            window.apiUnblockUser(login).then(function() {
+              document.getElementById('unblockFeedback').textContent = 'Пользователь разблокирован.';
+              loadBlocked();
+            }).catch(function(err) {
+              document.getElementById('unblockFeedback').textContent = (err && err.message) || 'Ошибка разблокировки.';
+            });
+          };
+        });
+      }
+
+      function loadBlocked() {
+        if (!window.apiGetBlockedUsers) return;
+        return window.apiGetBlockedUsers().then(function(res) {
+          renderBlockedList((res && res.blocked) || []);
+        });
+      }
+
+      function loadClosedTopics() {
+        // В MySQL сейчас закрытость хранится в topics.is_closed.
+        // Пока показываем список закрытых тем из all_topics (если доступно).
+        if (!window.apiGetAllTopics) return;
+        var list = document.getElementById('closedTopicsList');
+        if (!list) return;
+        return window.apiGetAllTopics().then(function(res) {
+          var topics = (res && res.topics) || [];
+          var closed = topics.filter(function(t) { return String(t.is_closed) === '1' || t.is_closed === 1; });
+          list.innerHTML = closed.length
+            ? closed.map(function(t) { return '<li>Тема #' + escapeHtml(String(t.id)) + ' — закрыта</li>'; }).join('')
+            : '<li>Нет закрытых тем.</li>';
+        });
+      }
+
+      function initHandlers() {
+        // Показ/скрытие поля подтверждения пароля главного админа
+        var addAdminPasswordLabel = document.getElementById('addAdminPasswordLabel');
+        if (addAdminPasswordLabel) {
+          addAdminPasswordLabel.classList.toggle('hidden', !(currentUser && currentUser.username === 'admin'));
+        }
+
+        var addBtn = document.getElementById('addAdminSubmit');
+        if (addBtn) {
+          addBtn.addEventListener('click', function() {
+            var login = (document.getElementById('addAdminLogin').value || '').trim();
+            var confirmPassword = (document.getElementById('addAdminPassword') && document.getElementById('addAdminPassword').value) || '';
+            if (!login) { showAddAdminFeedback('Введите логин пользователя.', true); return; }
+            if (!window.apiAddAdmin) { showAddAdminFeedback('API недоступен.', true); return; }
+
+            window.apiAddAdmin(login, confirmPassword).then(function() {
+              showAddAdminFeedback('Пользователь ' + login + ' добавлен в администраторы.');
+              document.getElementById('addAdminLogin').value = '';
+              if (document.getElementById('addAdminPassword')) document.getElementById('addAdminPassword').value = '';
+              loadAdmins();
+            }).catch(function(err) {
+              showAddAdminFeedback((err && err.message) || 'Ошибка добавления администратора.', true);
+            });
+          });
+        }
+
+        var blockBtn = document.getElementById('blockUserSubmit');
+        if (blockBtn) {
+          blockBtn.addEventListener('click', function() {
+            var login = (document.getElementById('blockUserLogin').value || '').trim();
+            var reason = (document.getElementById('blockUserReason').value || '').trim();
+            if (!login) { showBlockFeedback('Введите логин пользователя.', true); return; }
+            if (!window.apiBlockUser) { showBlockFeedback('API недоступен.', true); return; }
+            window.apiBlockUser(login, reason).then(function() {
+              showBlockFeedback('Пользователь ' + login + ' заблокирован.');
+              document.getElementById('blockUserLogin').value = '';
+              document.getElementById('blockUserReason').value = '';
+              loadBlocked();
+            }).catch(function(err) {
+              showBlockFeedback((err && err.message) || 'Ошибка блокировки пользователя.', true);
+            });
+          });
+        }
+
+        var closeBtn = document.getElementById('closeTopicSubmit');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function() {
+            var id = (document.getElementById('closeTopicId').value || '').trim();
+            if (!id) { showCloseFeedback('Введите ID темы.', true); return; }
+            if (!window.apiCloseTopic) { showCloseFeedback('API недоступен.', true); return; }
+            window.apiCloseTopic(id).then(function() {
+              showCloseFeedback('Тема ' + id + ' закрыта.');
+              document.getElementById('closeTopicId').value = '';
+              loadClosedTopics();
+            }).catch(function(err) {
+              showCloseFeedback((err && err.message) || 'Ошибка закрытия темы.', true);
+            });
+          });
+        }
+      }
+
+      // Главный старт: проверяем сессию на сервере, а не localStorage
+      if (!window.apiGetCurrentUser) {
+        showGuard();
+        return;
+      }
+      window.apiGetCurrentUser().then(function(res) {
+        currentUser = res && res.user ? res.user : null;
+        if (!currentUser || !currentUser.is_admin) {
+          showGuard();
           return;
         }
-        var admins = getAdmins();
-        if (admins.indexOf(user.username) !== -1) {
-          showAddAdminFeedback('Этот пользователь уже администратор.', true);
-          return;
+        if (userInfo) {
+          userInfo.textContent = 'Админ: ' + currentUser.username;
+          userInfo.classList.remove('hidden');
         }
-        admins.push(user.username);
-        saveAdmins(admins);
-        showAddAdminFeedback('Пользователь ' + user.username + ' добавлен в администраторы.');
-        document.getElementById('addAdminLogin').value = '';
-        document.getElementById('addAdminPassword').value = '';
-        renderAdmins();
+        showPanel();
+        initHandlers();
+        loadAdmins();
+        loadBlocked();
+        loadClosedTopics();
+      }).catch(function() {
+        showGuard();
       });
-      renderAdmins();
 
       var categories = window.getForumCategories ? window.getForumCategories() : [];
       var selectCat = document.getElementById('adminTopicCategory');
@@ -319,7 +408,7 @@
             }
             showTopicFeedback(isClosed ? 'Тема открыта.' : 'Тема закрыта.');
             renderAdminTopicsTable();
-            renderClosedTopics();
+            loadClosedTopics();
           };
         });
         tbody.querySelectorAll('.btn-delete-topic').forEach(function(btn) {
@@ -330,7 +419,7 @@
             window.deleteTopic(topicId);
             showTopicFeedback('Тема удалена.');
             renderAdminTopicsTable();
-            renderClosedTopics();
+            loadClosedTopics();
           };
         });
       }
@@ -350,7 +439,7 @@
             document.getElementById('adminTopicTitle').value = '';
             document.getElementById('adminTopicBody').value = '';
             renderAdminTopicsTable();
-            renderClosedTopics();
+            loadClosedTopics();
           } else {
             showTopicFeedback('Ошибка создания темы.', true);
           }
@@ -382,9 +471,6 @@
         });
       }
       renderCategorySettings();
-
-      renderBlockedUsers();
-      renderClosedTopics();
     })();
   </script>
 </body>

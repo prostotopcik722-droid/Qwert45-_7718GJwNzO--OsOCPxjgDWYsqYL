@@ -262,18 +262,29 @@
     }, 4000);
   }
 
+  // Логин через API и синхронизация с localStorage (для старого кода)
   function login(loginVal, password) {
-    if (!loginVal || !password) return false;
-    if (window.isUserBlocked(loginVal)) {
+    if (!loginVal || !password) return Promise.resolve(false);
+    if (window.isUserBlocked && window.isUserBlocked(loginVal)) {
       alert('Этот пользователь заблокирован.');
-      return false;
+      return Promise.resolve(false);
     }
-    if (loginVal === 'admin' && password === 'OsOCPxjgDWYsqYL') {
-      localStorage.setItem(STORAGE_USER, 'admin');
-      localStorage.setItem(STORAGE_ADMIN, '1');
-      renderHeaderAuth();
-      return true;
+    if (window.apiLogin) {
+      return window.apiLogin(loginVal, password).then(function(result) {
+        if (result && result.user) {
+          localStorage.setItem(STORAGE_USER, result.user.username);
+          localStorage.setItem(STORAGE_ADMIN, result.user.is_admin ? '1' : '0');
+          renderHeaderAuth();
+          return true;
+        }
+        return false;
+      }).catch(function(err) {
+        console.error(err);
+        alert('Неверный логин или пароль.');
+        return false;
+      });
     }
+    // Fallback на старую логику (если API недоступен)
     var users = [];
     try {
       users = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
@@ -287,19 +298,40 @@
       localStorage.setItem(STORAGE_USER, user.username);
       localStorage.setItem(STORAGE_ADMIN, getAdmins().indexOf(user.username) !== -1 ? '1' : '0');
       renderHeaderAuth();
-      return true;
+      return Promise.resolve(true);
     }
-    return false;
+    return Promise.resolve(false);
   }
 
   function logout() {
+    if (window.apiLogout) {
+      window.apiLogout().catch(function(err) {
+        console.error(err);
+      });
+    }
     localStorage.removeItem(STORAGE_USER);
     localStorage.removeItem(STORAGE_ADMIN);
     renderHeaderAuth();
   }
 
   document.addEventListener('DOMContentLoaded', function() {
-    renderHeaderAuth();
+    // Синхронизируем состояние авторизации с сервером
+    if (window.apiGetCurrentUser) {
+      window.apiGetCurrentUser().then(function(res) {
+        if (res && res.user) {
+          localStorage.setItem(STORAGE_USER, res.user.username);
+          localStorage.setItem(STORAGE_ADMIN, res.user.is_admin ? '1' : '0');
+        } else {
+          localStorage.removeItem(STORAGE_USER);
+          localStorage.removeItem(STORAGE_ADMIN);
+        }
+        renderHeaderAuth();
+      }).catch(function() {
+        renderHeaderAuth();
+      });
+    } else {
+      renderHeaderAuth();
+    }
 
     var loginBtn = document.getElementById('loginBtn');
     var registerBtn = document.getElementById('registerBtn');
@@ -357,13 +389,13 @@
         var form = e.target;
         var loginVal = (form.login && form.login.value) || '';
         var pass = (form.password && form.password.value) || '';
-        if (login(loginVal, pass)) {
-          loginModal.classList.add('hidden');
-          if (form.login) form.login.value = '';
-          if (form.password) form.password.value = '';
-        } else {
-          alert('Неверный логин или пароль.');
-        }
+        login(loginVal, pass).then(function(ok) {
+          if (ok) {
+            loginModal.classList.add('hidden');
+            if (form.login) form.login.value = '';
+            if (form.password) form.password.value = '';
+          }
+        });
       });
     }
     var registerForm = document.getElementById('registerForm');
@@ -402,6 +434,26 @@
           alert('Заполните все обязательные поля.');
           return;
         }
+
+        if (window.apiRegister) {
+          window.apiRegister(username, email, password, staticId).then(function(result) {
+            if (result && result.user) {
+              localStorage.setItem(STORAGE_USER, result.user.username);
+              localStorage.setItem(STORAGE_ADMIN, result.user.is_admin ? '1' : '0');
+              renderHeaderAuth();
+              registerForm.reset();
+              if (registerModal) registerModal.classList.add('hidden');
+              if (loginModal) loginModal.classList.add('hidden');
+              alert('Регистрация успешна. Вы вошли как ' + result.user.username + '.');
+            }
+          }).catch(function(err) {
+            console.error(err);
+            alert((err && err.message) || 'Ошибка регистрации.');
+          });
+          return;
+        }
+
+        // Fallback на localStorage, если API недоступен
         var users = [];
         try {
           users = JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]');
@@ -417,7 +469,6 @@
         users.push({ username: username, email: email, password: password, staticId: staticId });
         localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
 
-        // Автоматический вход после регистрации
         localStorage.setItem(STORAGE_USER, username);
         localStorage.setItem(STORAGE_ADMIN, getAdmins().indexOf(username) !== -1 ? '1' : '0');
         renderHeaderAuth();

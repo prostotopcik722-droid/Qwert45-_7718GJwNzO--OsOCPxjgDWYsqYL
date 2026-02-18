@@ -17,9 +17,25 @@ switch ($method) {
             $user = checkAdmin();
             $data = getRequestData();
             $username = trim($data['username'] ?? '');
+            $confirmPassword = $data['confirmPassword'] ?? null;
             
             if (empty($username)) {
                 sendJSON(['error' => 'Укажите имя пользователя'], 400);
+            }
+
+            // Если текущий админ = admin, требуем подтверждение паролем главного админа
+            if (($user['username'] ?? '') === 'admin') {
+                if ($confirmPassword === null || $confirmPassword === '') {
+                    sendJSON(['error' => 'Введите пароль главного админа для подтверждения'], 400);
+                }
+                $stmt = $pdo->prepare("SELECT password FROM users WHERE username = 'admin' LIMIT 1");
+                $stmt->execute();
+                $row = $stmt->fetch();
+                $adminPass = $row ? ($row['password'] ?? '') : '';
+                // В продакшене: password_verify()
+                if ($adminPass === '' || $adminPass !== $confirmPassword) {
+                    sendJSON(['error' => 'Неверный пароль главного админа'], 401);
+                }
             }
             
             // Проверка существования пользователя

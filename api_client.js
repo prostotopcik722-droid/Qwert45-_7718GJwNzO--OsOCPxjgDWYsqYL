@@ -135,8 +135,8 @@
   // АДМИН-ПАНЕЛЬ
   // ============================================
 
-  window.apiAddAdmin = async function(username) {
-    return await apiRequest('admin.php?action=add_admin', 'POST', { username });
+  window.apiAddAdmin = async function(username, confirmPassword) {
+    return await apiRequest('admin.php?action=add_admin', 'POST', { username, confirmPassword });
   };
 
   window.apiRemoveAdmin = async function(username) {
