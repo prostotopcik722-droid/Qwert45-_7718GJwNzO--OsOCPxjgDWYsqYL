@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тема — EZRP ФОРУМ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">EZRP ФОРУМ</a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Главная</a>
+        <a href="#" class="nav-link">Что нового</a>
+        <a href="#" class="nav-link">Новые сообщения</a>
+        <a href="#" class="nav-link">Поиск по форуму</a>
+      </nav>
+      <div class="header-actions">
+        <div id="userMenu" class="user-menu hidden">
+          <button type="button" class="user-menu-trigger" id="userMenuTrigger">
+            <span class="user-avatar-wrap"></span>
+            <span class="user-name"></span> ▼
+          </button>
+          <div class="user-dropdown hidden" id="userDropdown">
+            <a href="profile.html">Ваш профиль</a>
+            <a href="admin.html" class="admin-link-dropdown">Админ-панель</a>
+            <a href="#" id="logoutBtnHeader">Выйти</a>
+          </div>
+        </div>
+        <span id="userInfo" class="user-info hidden"></span>
+        <a href="#" id="loginBtn" class="btn btn-outline">Вход</a>
+        <a href="admin.html" id="adminLink" class="btn btn-admin hidden">Админ-панель</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="content fullwidth">
+        <div class="breadcrumb topic-breadcrumb"><a href="index.html">Главная</a> &gt; <a href="#" id="backToCategory">Раздел</a> &gt; <span id="topicTitle">Тема</span></div>
+        <div class="topic-head">
+          <div class="topic-title-row">
+            <span id="topicStatus" class="status-tag pending">ОЖИДАЕТ РАССМОТРЕНИЯ</span>
+            <h2 class="page-title topic-title-inline" id="topicTitleH2">Название темы</h2>
+            <span id="adminTopicActions" class="hidden"><button type="button" id="closeTopicBtn" class="btn btn-sm">Закрыть тему</button></span>
+          </div>
+          <div class="topic-head-actions">
+            <button type="button" class="btn btn-sm btn-ghost">Перейти к новому</button>
+            <button type="button" class="btn btn-sm btn-ghost">Отслеживать</button>
+          </div>
+        </div>
+        <div class="topic-meta-line" id="topicMetaLine">Автор · Дата · #1</div>
+
+        <div class="posts" id="postsContainer">
+          <!-- Посты подставляются через JS -->
+        </div>
+
+        <div class="reply-form-wrap" id="replyFormWrap">
+          <h3>Ответить</h3>
+          <form id="replyForm">
+            <button type="submit" class="btn btn-primary">Отправить</button>
+          </form>
+          <p id="replyAdminOnlyHint" class="admin-only-hint">Отвечать могут только администраторы.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Вход</h3>
+      <form id="loginForm">
+        <label>Логин <input type="text" name="login" required></label>
+        <label>Пароль <input type="password" name="password" required></label>
+        <button type="submit" class="btn btn-primary">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminOnlyToast" class="toast hidden">Писать могут только администраторы.</div>
+
+  <script src="api_client.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function() {
+      var params = new URLSearchParams(location.search);
+      window.currentTopicId = params.get('id') || '1';
+      window.currentTopicTitle = params.get('title') || 'Пример темы';
+      window.currentCategoryId = params.get('cat') || 'server1';
+      window.currentCategoryName = params.get('catName') || 'Сервер 1';
+    })();
+  </script>
+</body>
+</html>

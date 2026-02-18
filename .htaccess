@@ -1,0 +1,25 @@
+# Включение mod_rewrite
+RewriteEngine On
+
+# Перенаправление API запросов
+RewriteRule ^api/(.*)$ api/$1 [L]
+
+# Разрешить доступ к статическим файлам
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Установка кодировки UTF-8
+AddDefaultCharset UTF-8
+
+# Защита конфигурационных файлов
+<FilesMatch "^(config\.php|\.htaccess)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Включение CORS для API
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+</IfModule>

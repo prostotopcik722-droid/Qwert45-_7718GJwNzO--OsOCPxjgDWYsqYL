@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Раздел — EZRP ФОРУМ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">EZRP ФОРУМ</a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Главная</a>
+        <a href="#" class="nav-link">Что нового</a>
+        <a href="#" class="nav-link">Новые сообщения</a>
+        <a href="#" class="nav-link">Поиск по форуму</a>
+      </nav>
+      <div class="header-actions">
+        <div id="userMenu" class="user-menu hidden">
+          <button type="button" class="user-menu-trigger" id="userMenuTrigger">
+            <span class="user-avatar-wrap"></span>
+            <span class="user-name"></span> ▼
+          </button>
+          <div class="user-dropdown hidden" id="userDropdown">
+            <a href="profile.html">Ваш профиль</a>
+            <a href="admin.html" class="admin-link-dropdown">Админ-панель</a>
+            <a href="#" id="logoutBtnHeader">Выйти</a>
+          </div>
+        </div>
+        <span id="userInfo" class="user-info hidden"></span>
+        <a href="#" id="loginBtn" class="btn btn-outline">Вход</a>
+        <a href="admin.html" id="adminLink" class="btn btn-admin hidden">Админ-панель</a>
+        <button type="button" class="icon-btn" aria-label="Поиск">🔍</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="content fullwidth">
+        <div class="breadcrumb" id="categoryBreadcrumb"><a href="index.html">Главная</a> &gt; <span id="categoryName">Раздел</span></div>
+        <h2 class="page-title" id="pageTitle">Темы раздела</h2>
+
+        <div class="topic-actions">
+          <button type="button" id="newTopicBtn" class="btn btn-primary">Создать тему</button>
+          <span id="adminOnlyHint" class="admin-only-hint hidden">Только администраторы могут создавать темы.</span>
+          <span id="onlyRepliesHint" class="admin-only-hint hidden">В этом разделе разрешены только ответы в существующих темах.</span>
+        </div>
+
+        <ul class="topic-list topic-list-with-stats" id="topicList">
+          <!-- Темы подставляются через JS -->
+        </ul>
+
+        <p class="category-footer-hint" id="categoryFooterHint">Вам необходимо войти или зарегистрироваться, чтобы размещать здесь сообщения.</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Вход</h3>
+      <form id="loginForm">
+        <label>Логин <input type="text" name="login" required></label>
+        <label>Пароль <input type="password" name="password" required></label>
+        <button type="submit" class="btn btn-primary">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminOnlyToast" class="toast hidden">Писать могут только администраторы.</div>
+
+  <script src="api_client.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function() {
+      var params = new URLSearchParams(location.search);
+      var cat = params.get('id') || 'server1';
+      var name = params.get('name') || 'Сервер 1';
+      window.currentCategoryId = cat;
+      window.currentCategoryName = decodeURIComponent(name.replace(/\+/g, ' '));
+      document.getElementById('categoryName').textContent = window.currentCategoryName;
+      document.getElementById('pageTitle').textContent = window.currentCategoryName;
+      if (window.getForumCategories) {
+        var all = window.getForumCategories();
+        var current = all.find(function(c) { return c.id === cat; });
+        if (current && current.parent) {
+          var parent = all.find(function(c) { return c.id === current.parent; });
+          if (parent) {
+            var bc = document.getElementById('categoryBreadcrumb');
+            bc.innerHTML = '<a href="index.html">Главная</a> &gt; <a href="category.html?id=' + encodeURIComponent(parent.id) + '&name=' + encodeURIComponent(parent.name) + '">' + parent.name + '</a> &gt; <span id="categoryName">' + window.currentCategoryName + '</span>';
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

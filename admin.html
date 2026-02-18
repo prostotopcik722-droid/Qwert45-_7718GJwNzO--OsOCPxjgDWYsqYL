@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель — EZRP ФОРУМ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">EZRP ФОРУМ</a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link">Главная</a>
+        <a href="admin.html" class="nav-link active">Админ-панель</a>
+      </nav>
+      <div class="header-actions">
+        <span id="userInfo" class="user-info"></span>
+        <a href="#" id="logoutBtn" class="btn btn-outline">Выход</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="content fullwidth admin-page">
+        <div class="breadcrumb"><a href="index.html">Главная</a> &gt; Админ-панель</div>
+        <h2 class="page-title">Админ-панель</h2>
+
+        <div id="adminGuard" class="admin-guard hidden">
+          <p>Доступ только для администраторов.</p>
+          <a href="index.html" class="btn btn-primary">На главную</a>
+        </div>
+
+        <div id="adminPanel">
+          <section class="admin-section">
+            <h3>Добавить администратора</h3>
+            <p>Укажите логин (имя пользователя) зарегистрированного пользователя — он получит права администратора.</p>
+            <div class="admin-form">
+              <label>Логин пользователя <input type="text" id="addAdminLogin" placeholder="Имя пользователя"></label>
+              <label id="addAdminPasswordLabel" class="hidden">Пароль главного админа (подтверждение) <input type="password" id="addAdminPassword" placeholder="admin"></label>
+              <button type="button" id="addAdminSubmit" class="btn btn-primary">Добавить в админы</button>
+            </div>
+            <p class="admin-feedback" id="addAdminFeedback"></p>
+            <h4 style="margin-top:1rem; color: var(--accent);">Список администраторов</h4>
+            <ul class="admins-list" id="adminsList"></ul>
+          </section>
+
+          <section class="admin-section">
+            <h3>Настройка тем</h3>
+            <p>Создавайте темы в выбранном разделе и управляйте существующими темами.</p>
+            <h4 class="admin-subtitle">Создать тему в разделе</h4>
+            <div class="admin-form">
+              <label>Раздел
+                <select id="adminTopicCategory">
+                  <!-- заполняется через JS -->
+                </select>
+              </label>
+              <label>Название темы <input type="text" id="adminTopicTitle" placeholder="Название темы"></label>
+              <label>Первое сообщение (необязательно) <textarea id="adminTopicBody" rows="3" placeholder="Текст первого сообщения"></textarea></label>
+              <button type="button" id="adminCreateTopicBtn" class="btn btn-primary">Создать тему в выбранном разделе</button>
+            </div>
+            <p class="admin-feedback" id="adminTopicFeedback"></p>
+            <h4 class="admin-subtitle">Все темы</h4>
+            <div class="admin-topics-table-wrap">
+              <table class="admin-topics-table" id="adminTopicsTable">
+                <thead>
+                  <tr><th>Раздел</th><th>Название</th><th>Статус</th><th>Действия</th></tr>
+                </thead>
+                <tbody id="adminTopicsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="admin-section">
+            <h3>Настройки разделов</h3>
+            <p>Для каждого раздела выберите: разрешать создание новых тем или только ответы в существующих темах.</p>
+            <div class="category-settings-list" id="categorySettingsList"></div>
+            <p class="admin-feedback" id="categorySettingsFeedback"></p>
+          </section>
+
+          <section class="admin-section">
+            <h3>Закрыть тему</h3>
+            <p>Выберите тему и закройте её для новых ответов.</p>
+            <div class="admin-form">
+              <label>ID темы или ссылка <input type="text" id="closeTopicId" placeholder="Например: 1"></label>
+              <button type="button" id="closeTopicSubmit" class="btn btn-primary">Закрыть тему</button>
+            </div>
+            <p class="admin-feedback" id="closeTopicFeedback"></p>
+          </section>
+
+          <section class="admin-section">
+            <h3>Блокировать пользователя</h3>
+            <p>Заблокированный пользователь не сможет входить на форум.</p>
+            <div class="admin-form">
+              <label>Логин пользователя <input type="text" id="blockUserLogin" placeholder="Логин"></label>
+              <label>Причина (необязательно) <input type="text" id="blockUserReason" placeholder="Причина блокировки"></label>
+              <button type="button" id="blockUserSubmit" class="btn btn-danger">Заблокировать</button>
+            </div>
+            <p class="admin-feedback" id="blockUserFeedback"></p>
+          </section>
+
+          <section class="admin-section">
+            <h3>Заблокированные пользователи</h3>
+            <ul class="blocked-list" id="blockedList">
+              <!-- Список через JS -->
+            </ul>
+            <p class="admin-feedback" id="unblockFeedback"></p>
+          </section>
+
+          <section class="admin-section">
+            <h3>Закрытые темы</h3>
+            <ul class="closed-topics-list" id="closedTopicsList">
+              <!-- Список через JS -->
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="api_client.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function() {
+      if (!window.isAdmin()) {
+        document.getElementById('adminGuard').classList.remove('hidden');
+        document.getElementById('adminPanel').classList.add('hidden');
+        return;
+      }
+      document.getElementById('userInfo').textContent = 'Админ: ' + (localStorage.getItem('forum_user') || 'admin');
+      document.getElementById('userInfo').classList.remove('hidden');
+
+      function showCloseFeedback(msg, isError) {
+        var el = document.getElementById('closeTopicFeedback');
+        el.textContent = msg;
+        el.className = 'admin-feedback ' + (isError ? 'error' : 'success');
+      }
+      function showBlockFeedback(msg, isError) {
+        var el = document.getElementById('blockUserFeedback');
+        el.textContent = msg;
+        el.className = 'admin-feedback ' + (isError ? 'error' : 'success');
+      }
+
+      document.getElementById('closeTopicSubmit').addEventListener('click', function() {
+        var id = document.getElementById('closeTopicId').value.trim();
+        if (!id) { showCloseFeedback('Введите ID темы.', true); return; }
+        window.closeTopic(id);
+        showCloseFeedback('Тема ' + id + ' закрыта.');
+        document.getElementById('closeTopicId').value = '';
+        renderClosedTopics();
+      });
+
+      document.getElementById('blockUserSubmit').addEventListener('click', function() {
+        var login = document.getElementById('blockUserLogin').value.trim();
+        var reason = document.getElementById('blockUserReason').value.trim();
+        if (!login) { showBlockFeedback('Введите логин пользователя.', true); return; }
+        window.blockUser(login, reason);
+        showBlockFeedback('Пользователь ' + login + ' заблокирован.');
+        document.getElementById('blockUserLogin').value = '';
+        document.getElementById('blockUserReason').value = '';
+        renderBlockedUsers();
+      });
+
+      function renderBlockedUsers() {
+        var list = document.getElementById('blockedList');
+        var blocked = JSON.parse(localStorage.getItem('forum_blocked') || '[]');
+        list.innerHTML = blocked.length ? blocked.map(function(u) {
+          return '<li>' + u.login + (u.reason ? ' — ' + u.reason : '') +
+            ' <button type="button" class="btn btn-sm unblock-btn" data-login="' + u.login + '">Разблокировать</button></li>';
+        }).join('') : '<li>Нет заблокированных.</li>';
+        list.querySelectorAll('.unblock-btn').forEach(function(btn) {
+          btn.onclick = function() {
+            window.unblockUser(btn.dataset.login);
+            renderBlockedUsers();
+            document.getElementById('unblockFeedback').textContent = 'Пользователь разблокирован.';
+          };
+        });
+      }
+      function renderClosedTopics() {
+        var list = document.getElementById('closedTopicsList');
+        var closed = JSON.parse(localStorage.getItem('forum_closed_topics') || '[]');
+        list.innerHTML = closed.length ? closed.map(function(t) {
+          return '<li>Тема #' + t + ' — закрыта</li>';
+        }).join('') : '<li>Нет закрытых тем.</li>';
+      }
+      function showAddAdminFeedback(msg, isError) {
+        var el = document.getElementById('addAdminFeedback');
+        el.textContent = msg;
+        el.className = 'admin-feedback ' + (isError ? 'error' : 'success');
+      }
+      function getAdmins() {
+        try {
+          return JSON.parse(localStorage.getItem('forum_admins') || '["admin"]');
+        } catch (e) {
+          return ['admin'];
+        }
+      }
+      function saveAdmins(admins) {
+        localStorage.setItem('forum_admins', JSON.stringify(admins));
+      }
+      function getUsers() {
+        try {
+          return JSON.parse(localStorage.getItem('forum_users') || '[]');
+        } catch (e) {
+          return [];
+        }
+      }
+      function renderAdmins() {
+        var list = document.getElementById('adminsList');
+        var admins = getAdmins();
+        var currentUser = localStorage.getItem('forum_user') || '';
+        list.innerHTML = admins.length ? admins.map(function(login) {
+          var removeBtn = (login !== currentUser) ? ' <button type="button" class="btn btn-sm unblock-btn remove-admin-btn" data-login="' + login.replace(/"/g, '&quot;') + '">Удалить</button>' : '';
+          return '<li>' + login + removeBtn + '</li>';
+        }).join('') : '<li>Нет добавленных админов.</li>';
+        list.querySelectorAll('.remove-admin-btn').forEach(function(btn) {
+          btn.onclick = function() {
+            var admins = getAdmins().filter(function(l) { return l !== btn.dataset.login; });
+            saveAdmins(admins);
+            renderAdmins();
+            showAddAdminFeedback('Администратор удалён из списка.');
+          };
+        });
+      }
+      var addAdminPasswordLabel = document.getElementById('addAdminPasswordLabel');
+      if (localStorage.getItem('forum_user') === 'admin') addAdminPasswordLabel.classList.remove('hidden');
+      document.getElementById('addAdminSubmit').addEventListener('click', function() {
+        var login = document.getElementById('addAdminLogin').value.trim();
+        var password = document.getElementById('addAdminPassword').value;
+        if (!login) { showAddAdminFeedback('Введите логин пользователя.', true); return; }
+        var users = getUsers();
+        var user = users.find(function(u) { return (u.username || '').toLowerCase() === login.toLowerCase() || (u.email || '').toLowerCase() === login.toLowerCase(); });
+        if (!user) {
+          showAddAdminFeedback('Пользователь с таким логином не найден. Сначала он должен зарегистрироваться.', true);
+          return;
+        }
+        var currentUser = localStorage.getItem('forum_user');
+        if (currentUser === 'admin' && password !== 'admin') {
+          showAddAdminFeedback('Неверный пароль главного админа.', true);
+          return;
+        }
+        var admins = getAdmins();
+        if (admins.indexOf(user.username) !== -1) {
+          showAddAdminFeedback('Этот пользователь уже администратор.', true);
+          return;
+        }
+        admins.push(user.username);
+        saveAdmins(admins);
+        showAddAdminFeedback('Пользователь ' + user.username + ' добавлен в администраторы.');
+        document.getElementById('addAdminLogin').value = '';
+        document.getElementById('addAdminPassword').value = '';
+        renderAdmins();
+      });
+      renderAdmins();
+
+      var categories = window.getForumCategories ? window.getForumCategories() : [];
+      var selectCat = document.getElementById('adminTopicCategory');
+      if (selectCat) {
+        selectCat.innerHTML = categories.map(function(c) {
+          return '<option value="' + c.id + '">' + c.name + '</option>';
+        }).join('');
+      }
+      function showTopicFeedback(msg, isError) {
+        var el = document.getElementById('adminTopicFeedback');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'admin-feedback ' + (isError ? 'error' : 'success');
+      }
+      function renderAdminTopicsTable() {
+        var tbody = document.getElementById('adminTopicsTableBody');
+        if (!tbody) return;
+        var topics = window.getTopics ? window.getTopics() : [];
+        var closed = [];
+        try {
+          closed = JSON.parse(localStorage.getItem('forum_closed_topics') || '[]');
+        } catch (e) {}
+        if (topics.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4">Нет тем</td></tr>';
+          return;
+        }
+        tbody.innerHTML = topics.map(function(t) {
+          var cat = categories.find(function(c) { return c.id === t.categoryId; });
+          var catName = cat ? cat.name : t.categoryId;
+          var isClosed = closed.indexOf(String(t.id)) !== -1;
+          var statusText = isClosed ? 'Закрыта' : 'Открыта';
+          var moveOptions = categories.map(function(c) {
+            return '<option value="' + c.id + '"' + (c.id === t.categoryId ? ' selected' : '') + '>' + c.name + '</option>';
+          }).join('');
+          var topicUrl = 'topic.html?id=' + t.id + '&cat=' + encodeURIComponent(t.categoryId) + '&catName=' + encodeURIComponent(catName) + '&title=' + encodeURIComponent(t.title);
+          return '<tr data-topic-id="' + t.id + '">' +
+            '<td>' + catName + '</td>' +
+            '<td><a href="' + topicUrl + '" target="_blank">' + (t.title || '—') + '</a></td>' +
+            '<td>' + statusText + '</td>' +
+            '<td class="admin-topic-actions">' +
+            '<select class="admin-move-select" data-topic-id="' + t.id + '">' + moveOptions + '</select> ' +
+            '<button type="button" class="btn btn-sm ' + (isClosed ? 'btn-open-topic' : 'btn-close-topic') + '" data-topic-id="' + t.id + '" data-closed="' + isClosed + '">' + (isClosed ? 'Открыть' : 'Закрыть') + '</button> ' +
+            '<button type="button" class="btn btn-sm btn-delete-topic" data-topic-id="' + t.id + '">Удалить</button>' +
+            '</td></tr>';
+        }).join('');
+        tbody.querySelectorAll('.admin-move-select').forEach(function(sel) {
+          sel.addEventListener('change', function() {
+            var topicId = this.dataset.topicId;
+            var newCat = this.value;
+            if (window.moveTopicToSection(topicId, newCat)) {
+              showTopicFeedback('Тема перенесена в раздел.');
+              renderAdminTopicsTable();
+            }
+          });
+        });
+        tbody.querySelectorAll('.btn-close-topic, .btn-open-topic').forEach(function(btn) {
+          btn.onclick = function() {
+            var topicId = btn.dataset.topicId;
+            var isClosed = btn.dataset.closed === 'true';
+            if (isClosed) {
+              window.openTopic(topicId);
+            } else {
+              window.closeTopic(topicId);
+            }
+            showTopicFeedback(isClosed ? 'Тема открыта.' : 'Тема закрыта.');
+            renderAdminTopicsTable();
+            renderClosedTopics();
+          };
+        });
+        tbody.querySelectorAll('.btn-delete-topic').forEach(function(btn) {
+          btn.onclick = function() {
+            var topicId = btn.dataset.topicId;
+            if (!topicId) return;
+            if (!confirm('Удалить тему «' + (btn.closest('tr').querySelector('a') && btn.closest('tr').querySelector('a').textContent) + '»? Это действие нельзя отменить.')) return;
+            window.deleteTopic(topicId);
+            showTopicFeedback('Тема удалена.');
+            renderAdminTopicsTable();
+            renderClosedTopics();
+          };
+        });
+      }
+      var adminCreateTopicBtn = document.getElementById('adminCreateTopicBtn');
+      if (adminCreateTopicBtn) {
+        adminCreateTopicBtn.addEventListener('click', function() {
+          var catId = document.getElementById('adminTopicCategory').value;
+          var title = (document.getElementById('adminTopicTitle').value || '').trim();
+          var body = (document.getElementById('adminTopicBody').value || '').trim();
+          if (!title) {
+            showTopicFeedback('Введите название темы.', true);
+            return;
+          }
+          var newId = window.createTopicInSection(catId, title, body);
+          if (newId) {
+            showTopicFeedback('Тема создана. ID: ' + newId);
+            document.getElementById('adminTopicTitle').value = '';
+            document.getElementById('adminTopicBody').value = '';
+            renderAdminTopicsTable();
+            renderClosedTopics();
+          } else {
+            showTopicFeedback('Ошибка создания темы.', true);
+          }
+        });
+      }
+      renderAdminTopicsTable();
+
+      function renderCategorySettings() {
+        var list = document.getElementById('categorySettingsList');
+        if (!list || !window.getForumCategories) return;
+        var categories = window.getForumCategories();
+        var settings = window.getCategorySettings ? window.getCategorySettings() : {};
+        list.innerHTML = categories.map(function(c) {
+          var val = settings[c.id];
+          var allow = val === undefined ? true : !!val.allowNewTopics;
+          return '<div class="category-setting-row"><label class="category-setting-name">' + c.name + '</label>' +
+            '<select class="category-setting-select" data-cat-id="' + c.id + '">' +
+            '<option value="true"' + (allow ? ' selected' : '') + '>Разрешить создание новых тем</option>' +
+            '<option value="false"' + (!allow ? ' selected' : '') + '>Только ответы в существующих темах</option>' +
+            '</select></div>';
+        }).join('');
+        list.querySelectorAll('.category-setting-select').forEach(function(sel) {
+          sel.addEventListener('change', function() {
+            var catId = this.dataset.catId;
+            var allow = this.value === 'true';
+            window.setCategorySetting(catId, allow);
+            document.getElementById('categorySettingsFeedback').textContent = 'Настройки раздела сохранены.';
+          });
+        });
+      }
+      renderCategorySettings();
+
+      renderBlockedUsers();
+      renderClosedTopics();
+    })();
+  </script>
+</body>
+</html>

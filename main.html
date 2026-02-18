@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EZRP — Криминальная Москва | GTA 5 RP | CRMP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <link rel="stylesheet" href="main-site.css">
+</head>
+<body class="landing-page">
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="main.html" class="navbar-logo">EZRP</a>
+      <button type="button" class="navbar-toggler" id="navbarToggler" aria-label="Меню">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="navbar-menu" id="navbarMenu">
+        <a href="index.html" class="nav-btn nav-btn-forum">
+          <i class="bi bi-people-fill"></i>
+          <span>Форум</span>
+        </a>
+        <a href="#" class="nav-btn nav-btn-discord">
+          <i class="bi bi-discord"></i>
+          <span>Discord</span>
+        </a>
+        <a href="#" class="nav-btn nav-btn-donate">
+          <i class="bi bi-coin"></i>
+          <span>Донат</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="cover" id="cover">
+    <div class="cover-bg"></div>
+    <div class="cover-overlay"></div>
+    <div class="cover-content">
+      <p class="cover-subtitle">GTA V ROLEPLAY</p>
+      <h1 class="cover-logo">EZRP</h1>
+      <div class="cover-buttons">
+        <a href="#" class="cover-btn cover-btn-primary">
+          <i class="bi bi-people-fill"></i>
+          <span>Сейчас играют</span>
+          <span class="cover-badge" id="server-online">—</span>
+        </a>
+        <a href="index.html" class="cover-btn cover-btn-secondary">Перейти на форум</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="howto-section" id="howto">
+    <div class="howto-bg"></div>
+    <div class="howto-inner">
+      <div class="container">
+        <h2 class="section-title howto-title howto-flow">Как начать играть в GTA V RP?</h2>
+        <div class="howto-grid">
+          <div class="howto-col howto-col-left">
+            <div class="step-card howto-flow" style="--flow-delay: 0.2s">
+              <span class="step-num">1</span>
+              <h3>Купить и установить GTA V</h3>
+              <p>Steam, Epic Games, Rockstar Launcher</p>
+            </div>
+            <div class="step-card howto-flow" style="--flow-delay: 0.4s">
+              <span class="step-num">2</span>
+              <h3>Скачать и установить RageMP</h3>
+              <p><a href="https://rage.mp" target="_blank" rel="noopener">Официальный сайт RageMP</a></p>
+            </div>
+          </div>
+          <div class="howto-col howto-col-center">
+            <div class="howto-image-wrap howto-flow" style="--flow-delay: 0.3s">
+              <img src="assets/crime-girl.png" alt="" class="howto-image">
+            </div>
+          </div>
+          <div class="howto-col howto-col-right">
+            <div class="step-card howto-flow" style="--flow-delay: 0.5s">
+              <span class="step-num">3</span>
+              <h3>Подключиться к серверу</h3>
+              <p>Direct Connect или поиск сервера «EZRP» в RageMP</p>
+            </div>
+            <div class="step-card howto-flow" style="--flow-delay: 0.7s">
+              <span class="step-num">4</span>
+              <h3>Начать игру</h3>
+              <p>Зарегистрируйтесь на форуме и создайте персонажа</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="main-footer">
+    <div class="footer-inner">
+      <div class="footer-block footer-left">
+        <span class="footer-logo">EZRP</span>
+        <p class="footer-email">support<span class="bot-guard">@no-spam</span>@ezrp.ru</p>
+        <!-- Юридическая информация при необходимости -->
+      </div>
+      <div class="footer-block footer-center">
+        <div class="footer-payments">
+          <span class="footer-payments-placeholder">Платёжные методы</span>
+        </div>
+      </div>
+      <div class="footer-block footer-right">
+        <a href="#" class="footer-link"><i class="bi bi-discord"></i> Новый тикет (Discord)</a>
+        <a href="#" class="footer-link"><i class="bi bi-link-45deg"></i> Связь с поддержкой (ВКонтакте)</a>
+        <a href="mailto:support@ezrp.ru" class="footer-link"><i class="bi bi-envelope"></i> support@ezrp.ru</a>
+      </div>
+    </div>
+    <p class="footer-copy">© EZRP <span id="current-year"></span> · GTA 5 RP · CRMP</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.min.js"></script>
+  <script src="api_client.js"></script>
+  <script src="main-site.js"></script>
+</body>
+</html>

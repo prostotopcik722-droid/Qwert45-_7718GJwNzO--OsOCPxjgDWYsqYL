@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EZRP — Форум GTA 5 RP | CRMP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">EZRP ФОРУМ</a>
+      <nav class="nav">
+        <a href="index.html" class="nav-link active">Главная</a>
+        <a href="#" class="nav-link" data-page="new">Что нового</a>
+        <a href="#" class="nav-link" data-page="messages">Новые сообщения</a>
+        <a href="#" class="nav-link" data-page="search">Поиск по форуму</a>
+      </nav>
+      <div class="header-actions">
+        <div id="userMenu" class="user-menu hidden">
+          <button type="button" class="user-menu-trigger" id="userMenuTrigger">
+            <span class="user-avatar-wrap"></span>
+            <span class="user-name"></span> ▼
+          </button>
+          <div class="user-dropdown hidden" id="userDropdown">
+            <a href="profile.html">Ваш профиль</a>
+            <a href="admin.html" class="admin-link-dropdown">Админ-панель</a>
+            <a href="#" id="logoutBtnHeader">Выйти</a>
+          </div>
+        </div>
+        <span id="userInfo" class="user-info hidden"></span>
+        <a href="#" id="loginBtn" class="btn btn-outline">Вход</a>
+        <a href="#" id="registerBtn" class="btn btn-primary">Регистрация</a>
+        <button type="button" class="icon-btn" aria-label="Поиск">🔍</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="banner">
+      <div class="banner-content">
+        <h1>ЛУЧШИЙ RP СЕРВЕР GTA 5 ПРО РОССИЮ — EZRP</h1>
+        <p>НАЧНИ ИГРАТЬ С ПРОМОКОДОМ FORUM</p>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="content">
+        <div class="breadcrumb">Главная &gt;</div>
+        <h2 class="page-title">EZRP — Криминальная Москва | Форум GTA 5 RP | CRMP</h2>
+
+        <section class="forum-section">
+          <h3 class="section-title">Правила проекта</h3>
+          <ul class="forum-list">
+            <li class="forum-item">
+              <a href="#" class="forum-link" data-category="rules-general">
+                <span class="icon icon-chat">💬</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Общие правила проекта</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+                <span class="last-post">—</span>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="#" class="forum-link" data-category="rules-criminal">
+                <span class="icon icon-chat">💬</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Правила криминальных организаций</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+                <span class="last-post">—</span>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="#" class="forum-link" data-category="rules-state">
+                <span class="icon icon-chat">💬</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Правила государственных организаций</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+                <span class="last-post">—</span>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="#" class="forum-link" data-category="rules-law">
+                <span class="icon icon-chat">💬</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Общее законодательство</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+                <span class="last-post">—</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="forum-section">
+          <h3 class="section-title">EZRP Игровые сервера</h3>
+          <ul class="forum-list">
+            <li class="forum-item">
+              <a href="category.html?id=server1&name=Сервер%201" class="forum-link">
+                <span class="icon icon-chat">💬</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Сервер 1</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+                <span class="last-post">—</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="forum-section">
+          <h3 class="section-title">Техническая поддержка</h3>
+          <ul class="forum-list">
+            <li class="forum-item">
+              <a href="category.html?id=bugreport&name=Сообщить%20о%20баге" class="forum-link">
+                <span class="icon icon-gear">⚙️</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Сообщить о баге</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="category.html?id=bugreport-resolved&name=Рассмотренные%20баги" class="forum-link">
+                <span class="icon icon-gear">⚙️</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Рассмотренные баги</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="category.html?id=help&name=Помощь" class="forum-link">
+                <span class="icon icon-headset">🎧</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Помощь</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="category.html?id=help-donate&name=Проблемы%20с%20донатом" class="forum-link">
+                <span class="icon icon-headset">🎧</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Проблемы с донатом</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="category.html?id=help-reports&name=Рассмотренные%20репорты" class="forum-link">
+                <span class="icon icon-headset">🎧</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Рассмотренные репорты</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="category.html?id=help-transfer&name=Заявка%20на%20перенос%20персонажа" class="forum-link">
+                <span class="icon icon-headset">🎧</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Заявка на перенос персонажа</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="forum-section">
+          <h3 class="section-title">Общение</h3>
+          <p class="section-desc">Свободный раздел для общения и обмена опытом!</p>
+          <ul class="forum-list">
+            <li class="forum-item">
+              <a href="category.html?id=chat&name=Курилка" class="forum-link" data-category="chat">
+                <span class="icon icon-chat">💬</span>
+                <span class="forum-name">Курилка</span>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="category.html?id=suggestions&name=Предложения" class="forum-link">
+                <span class="icon icon-bulb">💡</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Предложения</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="category.html?id=suggestions-resolved&name=Рассмотренные%20предложения" class="forum-link">
+                <span class="icon icon-bulb">💡</span>
+                <div class="forum-meta">
+                  <span class="forum-name">Рассмотренные предложения</span>
+                  <span class="forum-stats">0 тем · 0 сообщений</span>
+                </div>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="category.html?id=guides&name=Пользовательские%20гайды" class="forum-link" data-category="guides">
+                <span class="icon icon-chat">💬</span>
+                <span class="forum-name">Пользовательские гайды</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="forum-section">
+          <h3 class="section-title">Полезные ссылки</h3>
+          <ul class="forum-list">
+            <li class="forum-item">
+              <a href="#" class="forum-link" data-category="discord">
+                <span class="icon icon-headset">🎧</span>
+                <span class="forum-name">Наш Discord</span>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="#" class="forum-link" data-category="howto">
+                <span class="icon icon-info">ℹ️</span>
+                <span class="forum-name">Как начать играть?</span>
+              </a>
+            </li>
+            <li class="forum-item">
+              <a href="#" class="forum-link" data-category="why">
+                <span class="icon icon-question">❓</span>
+                <span class="forum-name">Почему именно EZRP?</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <div class="sidebar-block">
+          <h4>Новые сообщения</h4>
+          <ul class="recent-list" id="recentList">
+            <li class="no-messages">Пока нет сообщений</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Модальное окно входа -->
+  <div id="loginModal" class="modal hidden auth-modal">
+    <div class="modal-content auth-modal-content">
+      <button type="button" class="modal-close" id="loginModalClose" aria-label="Закрыть">×</button>
+      <h3>Вход</h3>
+      <form id="loginForm">
+        <label>Имя пользователя или email: <span class="required">Обязательное поле</span>
+          <input type="text" name="login" placeholder="Имя пользователя или email" required>
+        </label>
+        <label>Пароль: <span class="required">Обязательное поле</span>
+          <span class="input-with-toggle">
+            <input type="password" name="password" id="loginPassword" placeholder="Пароль" required>
+            <button type="button" class="password-toggle" data-target="loginPassword" aria-label="Показать пароль">👁 Показать</button>
+          </span>
+        </label>
+        <a href="#" class="link-forgot">Забыли пароль?</a>
+        <label class="checkbox-label">
+          <input type="checkbox" name="remember" checked> Оставаться в системе
+        </label>
+        <button type="submit" class="btn btn-primary btn-login">🔒 Войти</button>
+      </form>
+      <p class="auth-switch">Нет учётной записи? <a href="#" id="showRegisterModal">Зарегистрируйтесь сейчас</a></p>
+    </div>
+  </div>
+
+  <!-- Модальное окно регистрации -->
+  <div id="registerModal" class="modal hidden auth-modal">
+    <div class="modal-content auth-modal-content auth-modal-register">
+      <button type="button" class="modal-close" id="registerModalClose" aria-label="Закрыть">×</button>
+      <h3>Регистрация</h3>
+      <form id="registerForm">
+        <label>Имя пользователя: <span class="required">Обязательное поле</span>
+          <input type="text" name="username" placeholder="Имя пользователя" required>
+          <span class="field-hint">Это имя будет отображаться в Ваших сообщениях. Можно использовать любое имя.</span>
+        </label>
+        <label>Электронная почта: <span class="required">Обязательное поле</span>
+          <input type="email" name="email" placeholder="email@example.com" required>
+        </label>
+        <label>Пароль: <span class="required">Обязательное поле</span>
+          <span class="input-with-toggle">
+            <input type="password" name="password" id="registerPassword" placeholder="Пароль" required>
+            <button type="button" class="password-toggle" data-target="registerPassword" aria-label="Показать пароль">👁 Показать</button>
+          </span>
+        </label>
+        <label>Сервер: <span class="required">Обязательное поле</span>
+          <div class="server-checkbox">
+            <label class="checkbox-label"><input type="checkbox" name="server" value="server1" required> EZRP Сервер 1</label>
+          </div>
+        </label>
+        <label>Статический ID: <span class="required">Обязательное поле</span>
+          <input type="text" name="staticId" placeholder="Статический ID" required>
+        </label>
+        <label>Проверка: <span class="required">Обязательное поле</span>
+          <div class="captcha-placeholder">
+            <label class="checkbox-label"><input type="checkbox" name="captcha" required> Я человек</label>
+            <span class="captcha-hint">Privacy - Terms</span>
+          </div>
+        </label>
+        <label class="checkbox-label consent-label">
+          <input type="checkbox" name="consent" id="registerConsent" required> Я согласен(на) с политикой конфиденциальности и даю согласие на обработку персональных данных.
+        </label>
+        <p class="wait-hint" id="registerWaitHint">(Пожалуйста, подождите 8 сек.)</p>
+        <button type="submit" class="btn btn-primary" id="registerSubmitBtn" disabled>Зарегистрироваться</button>
+      </form>
+      <p class="auth-switch">Уже есть учётная запись? <a href="#" id="showLoginModal">Войти</a></p>
+    </div>
+  </div>
+
+  <!-- Уведомление "только для админов" при попытке написать -->
+  <div id="adminOnlyToast" class="toast hidden">Писать в разделы могут только администраторы. Войдите в аккаунт администратора.</div>
+
+  <script src="api_client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
